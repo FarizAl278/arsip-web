@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\BerkasMasuks\Schemas;
 
+use App\Filament\Components\NasFileUpload;
 use App\Models\Pegawai;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -76,21 +76,12 @@ class BerkasMasukForm
                     ->columnSpanFull(),
 
                 Section::make('Penyimpanan')
-                    ->description('Informasi lokasi fisik berkas')
+                    ->description('Informasi lokasi berkas di Synology NAS')
                     ->icon('heroicon-o-archive-box')
                     ->columns(2)
                     ->schema([
-                        FileUpload::make('locate')
+                        NasFileUpload::forPegawaiBerkas('locate', nipField: 'nip')
                             ->label('Berkas')
-                            ->downloadable()
-                            ->preserveFilenames()
-                            ->disk('public')
-                            ->openable()
-                            ->previewable()
-                            ->directory(function ($get) {
-                                $nip = $get('nip');
-                                return $nip ? "DataScan/{$nip}" : 'DataScan';
-                            })
                             ->columnSpanFull()
                             ->required(),
                     ])

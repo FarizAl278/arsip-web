@@ -69,18 +69,36 @@
 
         @else
             @forelse($files as $file)
+                @php
+                    $isStructured = is_array($file);
+                    $fileName = $isStructured ? $file['name'] : basename($file);
+                    $fileUrl = $isStructured ? $file['url'] : route('nas.files.stream', ['path' => $file]);
+                    $downloadUrl = $isStructured ? ($file['download_url'] ?? null) : null;
+                    $source = $isStructured ? ($file['source'] ?? 'nas') : 'local';
+                @endphp
                 <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800">
                     <div class="flex items-center gap-2 min-w-0">
                         <x-heroicon-o-document class="w-4 h-4 shrink-0 text-gray-400 dark:text-gray-500" />
-                        <span class="text-sm text-gray-800 dark:text-gray-200 truncate">
-                            {{ basename($file) }}
+                        <span class="text-sm text-gray-800 dark:text-gray-200 truncate" title="{{ $fileName }}">
+                            {{ $fileName }}
+                        </span>
+                        <span class="shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded {{ $source === 'nas' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }}">
+                            {{ $source === 'nas' ? 'NAS' : 'Lokal' }}
                         </span>
                     </div>
-                    <a href="{{ Storage::disk('public')->url($file) }}"
-                       target="_blank"
-                       class="shrink-0 ml-2 text-xs px-3 py-1.5 rounded-md border border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors no-underline">
-                        Lihat
-                    </a>
+                    <div class="flex items-center gap-1.5 shrink-0 ml-2">
+                        <a href="{{ $fileUrl }}"
+                           target="_blank"
+                           class="text-xs px-3 py-1.5 rounded-md border border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors no-underline">
+                            Lihat
+                        </a>
+                        @if($downloadUrl)
+                            <a href="{{ $downloadUrl }}"
+                               class="text-xs px-2.5 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors no-underline">
+                                Unduh
+                            </a>
+                        @endif
+                    </div>
                 </div>
             @empty
                 <div class="p-3 rounded-lg border border-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 dark:border-yellow-700 text-sm text-yellow-700 dark:text-yellow-300">

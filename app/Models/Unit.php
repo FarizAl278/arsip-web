@@ -9,5 +9,7 @@ class Unit extends Model
     protected $guarded = [];
 
     protected $table = 'tb_unit_pegawai';
+
+    public $timestamps = false;
 }
     

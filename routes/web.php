@@ -1,10 +1,16 @@
 <?php
 
 use App\Http\Controllers\GoogleDriveController;
+use App\Http\Controllers\NasFileController;
 use Google\Client;
 use Google\Service\Drive;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth'])
+    ->get('/nas/files/{path}', NasFileController::class)
+    ->where('path', '.*')
+    ->name('nas.files.stream');
 
 
 Route::prefix('drive')->group(function () {

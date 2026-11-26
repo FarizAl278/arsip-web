@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Nas\NasFileDownloader;
 use Illuminate\Database\Eloquent\Model;
 
 class BerkasMasuk extends Model
@@ -12,5 +13,14 @@ class BerkasMasuk extends Model
     public function pegawai()
     {
         return $this->belongsTo(Pegawai::class, 'nip', 'nip');
+    }
+
+    public function getFileStreamUrl(bool $download = false): ?string
+    {
+        if (blank($this->locate)) {
+            return null;
+        }
+
+        return app(NasFileDownloader::class)->getAppStreamUrl($this->locate, $download);
     }
 }

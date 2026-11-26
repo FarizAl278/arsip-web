@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\BerkasMasuks\Tables;
 
 use App\Filament\Exports\BerkasMasukExporter;
+use App\Services\Nas\NasFileDeleter;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -14,7 +15,6 @@ use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Storage;
 
 class BerkasMasuksTable
 {
@@ -67,8 +67,8 @@ class BerkasMasuksTable
 
                 TextColumn::make('locate')
                     ->label('Berkas')
-                    ->getStateUsing(fn($record) => 'Lihat Dokumen')
-                    ->url(fn($record) => url("/storage/{$record->locate}"), shouldOpenInNewTab: true)
+                    ->getStateUsing(fn ($record) => filled($record->locate) ? 'Lihat Dokumen' : '-')
+                    ->url(fn ($record) => $record->getFileStreamUrl(), shouldOpenInNewTab: true)
                     ->color('primary')
                     ->icon('heroicon-o-document-text'),
 
@@ -96,9 +96,9 @@ class BerkasMasuksTable
             ->recordActions(
                 [
                     DeleteAction::make()
-                        ->action(function ($record) {
+                        ->action(function ($record, NasFileDeleter $deleter) {
                             if ($record->locate) {
-                                Storage::disk('public')->delete($record->locate);
+                                $deleter->deleteStoredFile($record->locate);
                             }
 
                             $record->delete();
@@ -111,11 +111,10 @@ class BerkasMasuksTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->action(function ($records) {
+                        ->action(function ($records, NasFileDeleter $deleter) {
                             foreach ($records as $record) {
-
                                 if ($record->locate) {
-                                    Storage::disk('public')->delete($record->locate);
+                                    $deleter->deleteStoredFile($record->locate);
                                 }
 
                                 $record->delete();

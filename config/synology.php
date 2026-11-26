@@ -22,5 +22,11 @@ return [
     /*
     | Cache duration for DSM session ID (_sid) in minutes
     */
-    'session_cache_ttl' => 60,
+    'session_cache_ttl' => (int) env('SYNOLOGY_NAS_SESSION_CACHE_TTL', 60),
+
+    /*
+    | Logging & Debugging
+    */
+    'debug'       => (bool) env('SYNOLOGY_NAS_DEBUG', true),
+    'log_channel' => env('SYNOLOGY_NAS_LOG_CHANNEL', 'nas'),
 ];
